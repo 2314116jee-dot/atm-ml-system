@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM Banking System with AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .atm-machine {
+            background: linear-gradient(145deg, #2c3e50, #34495e);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .screen {
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+            border: 3px solid #0f3460;
+            border-radius: 10px;
+            padding: 30px;
+            min-height: 450px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.5);
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+        }
+
+        .screen-header {
+            text-align: center;
+            border-bottom: 2px solid #00ff00;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .screen-title {
+            color: #00ff00;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .screen-content {
+            color: #ffffff;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-label {
+            color: #00ff00;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #0f3460;
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #00ff00;
+            box-shadow: 0 0 10px rgba(0,255,0,0.3);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            background: linear-gradient(145deg, #f39c12, #d68910);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+            background: linear-gradient(145deg, #f5b041, #f39c12);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(145deg, #27ae60, #229954);
+        }
+
+        .action-btn.primary:hover {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+        }
+
+        .action-btn.danger {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+        }
+
+        .action-btn.danger:hover {
+            background: linear-gradient(145deg, #ec7063, #e74c3c);
+        }
+
+        .action-btn.full-width {
+            grid-column: span 2;
+        }
+
+        .balance-display {
+            background: rgba(0,255,0,0.1);
+            border: 2px solid #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            color: #00ff00;
+            font-weight: bold;
+            text-shadow: 0 0 15px #00ff00;
+        }
+
+        .transaction-item {
+            background: rgba(255,255,255,0.05);
+            border-left: 3px solid #00ff00;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .success-message {
+            color: #00ff00;
+            text-align: center;
+            font-size: 16px;
+            margin: 15px 0;
+            animation: pulse 1s infinite;
+        }
+
+        .error-message {
+            color: #ff4444;
+            text-align: center;
+            font-size: 14px;
+            margin: 15px 0;
+        }
+
+        .warning-message {
+            color: #ff9900;
+            text-align: center;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        .ml-alert {
+            background: rgba(255, 153, 0, 0.2);
+            border: 2px solid #ff9900;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .ml-score {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .ml-score.low { background: rgba(0,255,0,0.3); color: #00ff00; }
+        .ml-score.medium { background: rgba(255,153,0,0.3); color: #ff9900; }
+        .ml-score.high { background: rgba(255,68,68,0.3); color: #ff4444; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .loading {
+            text-align: center;
+            color: #00ff00;
+            font-size: 14px;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .card-slot {
+            background: #1a1a1a;
+            height: 40px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+
+        .card-slot::before {
+            content: "INSERT CARD";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #666;
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        .analytics-panel {
+            background: rgba(0,255,0,0.05);
+            border: 1px solid #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+
+        .recommendation {
+            background: rgba(0,255,0,0.1);
+            border-left: 3px solid #00ff00;
+            padding: 10px;
+            margin: 5px 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="atm-machine">
+        <div class="card-slot"></div>
+        
+        <div class="screen" id="screen">
+            <div class="screen-header">
+                <div class="screen-title">🏦 ATM BANKING SYSTEM</div>
+                <div style="font-size: 10px; color: #00ff00; margin-top: 5px;">
+                    🤖 AI-Powered Fraud Detection
+                </div>
+            </div>
+            <div class="screen-content" id="screenContent">
+                <div class="loading">Connecting to server</div>
+            </div>
+        </div>
+
+        <div class="action-buttons" id="actionButtons">
+            <!-- Dynamic action buttons will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_URL = 'http://localhost:5000/api';
+        
+        // Global state
+        let currentUser = null;
+        let serverConnected = false;
+        
+        class ATMController {
+            constructor() {
+                this.checkServerConnection();
+            }
+
+            async checkServerConnection() {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 second timeout
+                    
+                    const response = await fetch(`${API_URL}/health`, {
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'healthy') {
+                        serverConnected = true;
+                        this.showWelcomeScreen();
+                    } else {
+                        throw new Error('Server unhealthy');
+                    }
+                } catch (error) {
+                    serverConnected = false;
+                    this.showConnectionError(error);
+                }
+            }
+
+            showConnectionError(error) {
+                this.renderScreen(`
+                    <div class="error-message">❌ CONNECTION ERROR</div>
+                    <div style="text-align: center; margin: 30px 0;">
+                        <p style="margin: 15px 0;">Cannot connect to server</p>
+                        <p style="font-size: 12px; color: #888; margin: 10px 0;">
+                            Error: ${error.message}
+                        </p>
+                        <p style="font-size: 12px; color: #ff9900; margin: 20px 0;">
+                            Make sure Flask server is running:<br>
+                            <code style="background: rgba(0,0,0,0.3); padding: 5px;">python atm_server.py</code>
+                        </p>
+                    </div>
+                `, [
+                    { text: '🔄 Retry Connection', class: 'primary full-width', action: () => {
+                        this.renderScreen('<div class="loading">Connecting to server</div>', []);
+                        setTimeout(() => this.checkServerConnection(), 500);
+                    }}
+                ]);
+            }
+
+            showWelcomeScreen() {
+                this.renderScreen(`
+                    <h2 style="color: #00ff00; text-align: center; margin-bottom: 25px;">
+                        WELCOME TO ATM SERVICES
+                    </h2>
+                    <p style="text-align: center; margin: 20px 0; font-size: 13px;">
+                        Select an option to continue
+                    </p>
+                    <div style="text-align: center; margin-top: 20px; font-size: 11px; color: #888;">
+                        🤖 Powered by Machine Learning<br>
+                        Real-time fraud detection & analytics
+                    </div>
+                `, [
+                    { text: '📝 Create Account', class: 'primary', action: () => this.showCreateAccount() },
+                    { text: '💳 Login', class: 'primary', action: () => this.showLogin() }
+                ]);
+            }
+
+            showCreateAccount() {
+                this.renderScreen(`
+                    <h3 style="color: #00ff00; margin-bottom: 20px;">CREATE NEW ACCOUNT</h3>
+                    <div class="input-group">
+                        <label class="input-label">Full Name:</label>
+                        <input type="text" id="nameInput" class="input-field" placeholder="Enter your name">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Initial Deposit (₹):</label>
+                        <input type="number" id="depositInput" class="input-field" placeholder="0.00">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Set 4-6 Digit PIN:</label>
+                        <input type="password" id="pinInput" class="input-field" maxlength="6" placeholder="****">
+                    </div>
+                `, [
+                    { text: '✅ Create', class: 'primary', action: () => this.createAccount() },
+                    { text: '❌ Cancel', class: 'danger', action: () => this.showWelcomeScreen() }
+                ]);
+            }
+
+            async createAccount() {
+                const name = document.getElementById('nameInput').value.trim();
+                const deposit = document.getElementById('depositInput').value;
+                const pin = document.getElementById('pinInput').value;
+
+                if (!name || !deposit || !pin) {
+                    this.showError('All fields are required');
+                    return;
+                }
+
+                if (pin.length < 4 || pin.length > 6) {
+                    this.showError('PIN must be 4-6 digits');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/create_account`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: name,
+                            initial_deposit: parseFloat(deposit),
+                            pin: pin
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.renderScreen(`
+                            <div class="success-message">✅ ACCOUNT CREATED!</div>
+                            <div style="margin: 25px 0; padding: 20px; background: rgba(0,255,0,0.1); border-radius: 8px;">
+                                <p style="margin: 10px 0;"><strong>Account ID:</strong> ${data.account_id}</p>
+                                <p style="margin: 10px 0; word-break: break-all;"><strong>Card Number:</strong> ${data.card_number}</p>
+                                <p style="margin: 10px 0;"><strong>Balance:</strong> ₹${parseFloat(deposit).toFixed(2)}</p>
+                            </div>
+                            <p style="color: #ff9900; text-align: center; font-size: 12px;">
+                                ⚠️ Save your card number!
+                            </p>
+                        `, [
+                            { text: '🏠 Home', class: 'primary full-width', action: () => this.showWelcomeScreen() }
+                        ]);
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    this.showError('Network error: ' + error.message);
+                }
+            }
+
+            showLogin() {
+                this.renderScreen(`
+                    <h3 style="color: #00ff00; margin-bottom: 20px;">LOGIN</h3>
+                    <div class="input-group">
+                        <label class="input-label">Card Number:</label>
+                        <input type="text" id="cardInput" class="input-field" maxlength="16" placeholder="16-digit card number">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">PIN:</label>
+                        <input type="password" id="pinInput" class="input-field" maxlength="6" placeholder="****">
+                    </div>
+                `, [
+                    { text: '➡️ Login', class: 'primary', action: () => this.login() },
+                    { text: '❌ Cancel', class: 'danger', action: () => this.showWelcomeScreen() }
+                ]);
+            }
+
+            async login() {
+                const card = document.getElementById('cardInput').value;
+                const pin = document.getElementById('pinInput').value;
+
+                if (!card || !pin) {
+                    this.showError('Card number and PIN required');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ card_number: card, pin: pin })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        currentUser = {
+                            account_id: data.account_id,
+                            name: data.name,
+                            balance: data.balance,
+                            card_number: card
+                        };
+                        this.showMainMenu();
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    this.showError('Login failed: ' + error.message);
+                }
+            }
+
+            async showMainMenu() {
+                const balance = await this.refreshBalance();
+                
+                this.renderScreen(`
+                    <div class="success-message">Welcome, ${currentUser.name}!</div>
+                    <div class="balance-display">
+                        <div style="color: #00ff00; font-size: 12px; margin-bottom: 10px;">Available Balance</div>
+                        <div class="balance-amount">₹${balance.toFixed(2)}</div>
+                    </div>
+                    <p style="text-align: center; margin: 15px 0; font-size: 12px;">Select a service:</p>
+                `, [
+                    { text: '💰 Balance', action: () => this.checkBalance() },
+                    { text: '📥 Deposit', action: () => this.showDeposit() },
+                    { text: '📤 Withdraw', action: () => this.showWithdraw() },
+                    { text: '💸 Transfer', action: () => this.showTransfer() },
+                    { text: '📜 Statement', action: () => this.showStatement() },
+                    { text: '📊 Analytics', action: () => this.showAnalytics() },
+                    { text: '🔐 Change PIN', action: () => this.showChangePIN() },
+                    { text: '🚪 Logout', class: 'danger', action: () => this.logout() }
+                ]);
+            }
+
+            async refreshBalance() {
+                const response = await fetch(`${API_URL}/balance/${currentUser.account_id}`);
+                const data = await response.json();
+                currentUser.balance = data.balance;
+                return data.balance;
+            }
+
+            async checkBalance() {
+                const balance = await this.refreshBalance();
+                
+                this.renderScreen(`
+                    <div class="balance-display">
+                        <div style="color: #00ff00; font-size: 16px; margin-bottom: 15px;">Current Balance</div>
+                        <div class="balance-amount">₹${balance.toFixed(2)}</div>
+                    </div>
+                `, [
+                    { text: '🔙 Back', class: 'primary full-width', action: () => this.showMainMenu() }
+                ]);
+            }
+
+            showDeposit() {
+                this.renderScreen(`
+                    <h3 style="color: #00ff00; margin-bottom: 20px;">DEPOSIT CASH</h3>
+                    <div class="input-group">
+                        <label class="input-label">Amount (₹):</label>
+                        <input type="number" id="amountInput" class="input-field" placeholder="0.00">
+                    </div>
+                `, [
+                    { text: '✅ Deposit', class: 'primary', action: () => this.processDeposit() },
+                    { text: '❌ Cancel', class: 'danger', action: () => this.showMainMenu() }
+                ]);
+            }
+
+            async processDeposit() {
+                const amount = parseFloat(document.getElementById('amountInput').value);
+                
+                if (!amount || amount <= 0) {
+                    this.showError('Invalid amount');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/deposit`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            account_id: currentUser.account_id,
+                            amount: amount
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.renderScreen(`
+                            <div class="success-message">✅ DEPOSIT SUCCESSFUL!</div>
+                            <div class="balance-display">
+                                <div style="color: #00ff00; font-size: 12px;">Amount Deposited</div>
+                                <div class="balance-amount">₹${amount.toFixed(2)}</div>
+                                <div style="color: #00ff00; font-size: 12px; margin-top: 15px;">New Balance</div>
+                                <div style="font-size: 20px; color: #fff; margin-top: 5px;">₹${data.new_balance.toFixed(2)}</div>
+                            </div>
+                        `, [
+                            { text: '🔙 Back', class: 'primary full-width', action: () => this.showMainMenu() }
+                        ]);
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    this.showError('Transaction failed: ' + error.message);
+                }
+            }
+
+            showWithdraw() {
+                this.renderScreen(`
+                    <h3 style="color: #00ff00; margin-bottom: 15px;">WITHDRAW CASH</h3>
+                    <p style="margin-bottom: 15px; font-size: 12px;">Balance: ₹${currentUser.balance.toFixed(2)}</p>
+                    <div class="input-group">
+                        <label class="input-label">Amount (₹):</label>
+                        <input type="number" id="amountInput" class="input-field" placeholder="0.00">
+                    </div>
+                    <p style="font-size: 11px; color: #888; margin-top: 10px;">
+                        🤖 ML fraud detection active
+                    </p>
+                `, [
+                    { text: '💵 ₹500', action: () => this.processWithdraw(500) },
+                    { text: '💵 ₹1000', action: () => this.processWithdraw(1000) },
+                    { text: '💵 ₹2000', action: () => this.processWithdraw(2000) },
+                    { text: '💵 ₹5000', action: () => this.processWithdraw(5000) },
+                    { text: '✅ Custom', class: 'primary', action: () => this.processWithdraw() },
+                    { text: '❌ Cancel', class: 'danger', action: () => this.showMainMenu() }
+                ]);
+            }
+
+            async processWithdraw(amount = null) {
+                if (!amount) {
+                    amount = parseFloat(document.getElementById('amountInput').value);
+                }
+
+                if (!amount || amount <= 0) {
+                    this.showError('Invalid amount');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/withdraw`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            account_id: currentUser.account_id,
+                            amount: amount
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        let fraudClass = data.fraud_score < 30 ? 'low' : data.fraud_score < 60 ? 'medium' : 'high';
+                        
+                        this.renderScreen(`
+                            <div class="success-message">✅ WITHDRAWAL SUCCESSFUL!</div>
+                            <div class="balance-display">
+                                <div style="color: #00ff00; font-size: 12px;">Amount Withdrawn</div>
+                                <div class="balance-amount">₹${amount.toFixed(2)}</div>
+                                <div style="color: #00ff00; font-size: 12px; margin-top: 15px;">New Balance</div>
+                                <div style="font-size: 20px; color: #fff; margin-top: 5px;">₹${data.new_balance.toFixed(2)}</div>
+                            </div>
+                            <div class="ml-alert">
+                                <div style="font-size: 11px; margin-bottom: 5px;">🤖 ML Fraud Analysis:</div>
+                                <div class="ml-score ${fraudClass}">Risk Score: ${data.fraud_score}/100</div>
+                                ${data.anomaly_detected ? `<div class="warning-message">⚠️ ${data.warning}</div>` : ''}
+                            </div>
+                            <p style="text-align: center; color: #00ff00; margin-top: 15px; font-size: 12px;">
+                                💵 Please collect your cash
+                            </p>
+                        `, [
+                            { text: '🔙 Back', class: 'primary full-width', action: () => this.showMainMenu() }
+                        ]);
+                    } else {
+                        this.showError(data.error + (data.fraud_score ? ` (Risk: ${data.fraud_score}/100)` : ''));
+                    }
+                } catch (error) {
+                    this.showError('Transaction failed: ' + error.message);
+                }
+            }
+
+            showTransfer() {
+                this.renderScreen(`
+                    <h3 style="color: #00ff00; margin-bottom: 15px;">TRANSFER MONEY</h3>
+                    <div class="input-group">
+                        <label class="input-label">Recipient Card Number:</label>
+                        <input type="text" id="recipientCard" class="input-field" maxlength="16">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Amount (₹):</label>
+                        <input type="number" id="amountInput" class="input-field" placeholder="0.00">
+                    </div>
+                `, [
+                    { text: '✅ Transfer', class: 'primary', action: () => this.processTransfer() },
+                    { text: '❌ Cancel', class: 'danger', action: () => this.showMainMenu() }
+                ]);
+            }
+
+            async processTransfer() {
+                const toCard = document.getElementById('recipientCard').value;
+                const amount = parseFloat(document.getElementById('amountInput').value);
+
+                if (!toCard || !amount || amount <= 0) {
+                    this.showError('Invalid input');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/transfer`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            from_account: currentUser.account_id,
+                            to_card: toCard,
+                            amount: amount
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.renderScreen(`
+                            <div class="success-message">✅ TRANSFER SUCCESSFUL!</div>
+                            <div class="balance-display">
+                                <div style="color: #00ff00; font-size: 12px;">Amount Transferred</div>
+                                <div class="balance-amount">₹${amount.toFixed(2)}</div>
+                                <div style="color: #00ff00; font-size: 12px; margin-top: 10px;">Reference</div>
+                                <div style="font-size: 14px; color: #fff; margin-top: 5px; word-break: break-all;">${data.reference}</div>
+                                <div style="color: #00ff00; font-size: 12px; margin-top: 10px;">New Balance</div>
+                                <div style="font-size: 20px; color: #fff; margin-top: 5px;">₹${data.new_balance.toFixed(2)}</div>
+                            </div>
+                        `, [
+                            { text: '🔙 Back', class: 'primary full-width', action: () => this.showMainMenu() }
+                        ]);
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    this.showError('Transfer failed: ' + error.message);
+                }
+            }
+
+            async showStatement() {
+                try {
+                    const response = await fetch(`${API_URL}/statement/${currentUser.account_id}`);
+                    const data = await response.json();
+
+                    if (data.success) {
+                        let html = `
+                            <h3 style="color: #00ff00; margin-bottom: 15px;">MINI STATEMENT</h3>
+                            <p style="margin-bottom: 10px; font-size: 11px;">Last 10 transactions:</p>
+                        `;
+
+                        data.transactions.forEach(txn => {
+                            const isCredit = txn.type === 'DEPOSIT' || txn.type === 'TRANSFER_IN';
+                            html += `
+                                <div class="transaction-item">
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <span>${txn.type}</span>
+                                        <span style="color: ${isCredit ? '#00ff00' : '#ff4444'}">
+                                            ${isCredit ? '+' : '-'}₹${txn.amount.toFixed(2)}
+                                        </span>
+                                    </div>
+                                    <div style="font-size: 10px; color: #888; margin-top: 3px;">${txn.date}</div>
+                                    <div style="font-size: 10px; color: #aaa;">Balance: ₹${txn.balance.toFixed(2)}</div>
+                                </div>
+                            `;
+                        });
+
+                        this.renderScreen(html, [
+                            { text: '🔙 Back', class: 'primary full-width', action: () => this.showMainMenu() }
+                        ]);
+                    }
+                } catch (error) {
+                    this.showError('Failed to load statement');
+                }
+            }
+
+            async showAnalytics() {
+                try {
+                    const response = await fetch(`${API_URL}/analytics/${currentUser.account_id}`);
+                    const data = await response.json();
+
+                    if (data.success) {
+                        const pattern = data.spending_pattern;
+                        const budget = data.budget_recommendation;
+
+                        let html = `
+                            <h3 style="color: #00ff00; margin-bottom: 15px;">🤖 AI ANALYTICS</h3>
+                            
+                            <div class="analytics-panel">
+                                <h4 style="color: #00ff00; font-size: 13px; margin-bottom: 10px;">Spending Pattern: ${pattern.pattern.toUpperCase()}</h4>
+                                <div class="stat-item">
+                                    <span>Total Withdrawn:</span>
+                                    <span>₹${pattern.total_withdrawn}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>Total Deposited:</span>
+                                    <span>₹${pattern.total_deposited}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>Avg Withdrawal:</span>
+                                    <span>₹${pattern.avg_withdrawal}</span>
+                                </div>
+                            </div>
+
+                            <div class="analytics-panel" style="margin-top: 15px;">
+                                <h4 style="color: #00ff00; font-size: 13px; margin-bottom: 10px;">💡 AI Recommendations</h4>
+                        `;
+
+                        pattern.recommendations.forEach(rec => {
+                            html += `<div class="recommendation">${rec}</div>`;
+                        });
+
+                        if (budget.recommended_daily_budget) {
+                            html += `
+                                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #00ff00;">
+                                    <div class="stat-item">
+                                        <span>Daily Budget:</span>
+                                        <span>₹${budget.recommended_daily_budget}</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span>Monthly Budget:</span>
+                                        <span>₹${budget.recommended_monthly_budget}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        html += `</div>`;
+
+                        this.renderScreen(html, [
+                            { text: '🔙 Back', class: 'primary full-width', action: () => this.showMainMenu() }
+                        ]);
+                    }
+                } catch (error) {
+                    this.showError('Failed to load analytics');
+                }
+            }
+
+            showChangePIN() {
+                this.renderScreen(`
+                    <h3 style="color: #00ff00; margin-bottom: 15px;">CHANGE PIN</h3>
+                    <div class="input-group">
+                        <label class="input-label">Current PIN:</label>
+                        <input type="password" id="oldPin" class="input-field" maxlength="6">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">New PIN (4-6 digits):</label>
+                        <input type="password" id="newPin" class="input-field" maxlength="6">
+                    </div>
+                `, [
+                    { text: '✅ Change', class: 'primary', action: () => this.processChangePIN() },
+                    { text: '❌ Cancel', class: 'danger', action: () => this.showMainMenu() }
+                ]);
+            }
+
+            async processChangePIN() {
+                const oldPin = document.getElementById('oldPin').value;
+                const newPin = document.getElementById('newPin').value;
+
+                if (!oldPin || !newPin) {
+                    this.showError('All fields required');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_URL}/change_pin`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            card_number: currentUser.card_number,
+                            old_pin: oldPin,
+                            new_pin: newPin
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.renderScreen(`
+                            <div class="success-message">✅ PIN CHANGED!</div>
+                            <p style="text-align: center; margin-top: 20px; font-size: 13px;">Your PIN has been updated successfully.</p>
+                        `, [
+                            { text: '🔙 Back', class: 'primary full-width', action: () => this.showMainMenu() }
+                        ]);
+                    } else {
+                        this.showError(data.error);
+                    }
+                } catch (error) {
+                    this.showError('Failed to change PIN');
+                }
+            }
+
+            logout() {
+                currentUser = null;
+                serverConnected = false;
+                this.showWelcomeScreen();
+            }
+
+            showError(message) {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.textContent = `❌ ${message}`;
+                document.getElementById('screenContent').insertBefore(
+                    errorDiv,
+                    document.getElementById('screenContent').firstChild
+                );
+
+                setTimeout(() => errorDiv.remove(), 4000);
+            }
+
+            renderScreen(content, buttons = []) {
+                document.getElementById('screenContent').innerHTML = content;
+                
+                const buttonContainer = document.getElementById('actionButtons');
+                buttonContainer.innerHTML = '';
+
+                buttons.forEach(btn => {
+                    const button = document.createElement('button');
+                    button.className = `action-btn ${btn.class || ''}`;
+                    button.textContent = btn.text;
+                    button.onclick = btn.action;
+                    buttonContainer.appendChild(button);
+                });
+            }
+        }
+
+        // Initialize ATM (only once when page loads)
+        const atm = new ATMController();
+    </script>
+</body>
+</html>
