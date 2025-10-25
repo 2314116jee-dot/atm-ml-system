@@ -317,12 +317,12 @@ Narasimha Murthy Puvvada
 
 🎓 B.Tech CSE AI/ML Student at LPU Punjab
 
-📧 Email: narasimhamurthypuvvada@gmail.com
+📧 Email: 2314116.jee@sasiedu.in
 
-🔗 GitHub: YOUR-GITHUB-USERNAME
+🔗 GitHub: 2314116jee-dot
 
 📄 License
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is not licensed 
 
 🙏 Acknowledgments
 Flask documentation
